@@ -1,0 +1,76 @@
+application:
+  actions: actions
+  web: web-src
+  runtimeManifest:
+    packages:
+      canonCCI:
+        license: Apache-2.0
+        actions:
+
+          # Wrapper — CCI adds en-CA / CAD pre-processing on product-sync
+          product-sync:
+            function: actions/product-sync/index.js
+            web: 'yes'
+            runtime: nodejs:22
+            limits:
+              timeout: 60000
+              memorySize: 512
+            inputs:
+              BRAND_CODE: $BRAND_CODE
+              COMMERCE_URL: $COMMERCE_URL
+              ACO_ENDPOINT: $ACO_ENDPOINT
+              IMS_TOKEN: $IMS_TOKEN
+              LOG_LEVEL: $LOG_LEVEL
+            annotations:
+              require-adobe-auth: false
+              final: true
+
+          # Wrapper — CCI adds CASL bypass on top of core order-sync
+          order-sync:
+            function: actions/order-sync/index.js
+            web: 'yes'
+            runtime: nodejs:22
+            limits:
+              timeout: 30000
+              memorySize: 256
+            inputs:
+              BRAND_CODE: $BRAND_CODE
+              COMMERCE_URL: $COMMERCE_URL
+              ACO_ENDPOINT: $ACO_ENDPOINT
+              IMS_TOKEN: $IMS_TOKEN
+              LOG_LEVEL: $LOG_LEVEL
+            annotations:
+              require-adobe-auth: false
+              final: true
+
+          # Wrapper — CCI appends PIPEDA compliance on add-to-cart-validation
+          add-to-cart-validation:
+            function: actions/add-to-cart-validation/index.js
+            web: 'yes'
+            runtime: nodejs:22
+            limits:
+              timeout: 15000
+              memorySize: 256
+            inputs:
+              BRAND_CODE: $BRAND_CODE
+              COMMERCE_URL: $COMMERCE_URL
+              IMS_TOKEN: $IMS_TOKEN
+              LOG_LEVEL: $LOG_LEVEL
+            annotations:
+              require-adobe-auth: false
+              final: true
+
+          # CCI only — Canadian GST/HST/PST, no core equivalent
+          cci-gst-handler:
+            function: actions/cci-gst-handler/index.js
+            web: 'yes'
+            runtime: nodejs:22
+            limits:
+              timeout: 10000
+              memorySize: 256
+            inputs:
+              BRAND_CODE: $BRAND_CODE
+              LOG_LEVEL: $LOG_LEVEL
+            annotations:
+              require-adobe-auth: false
+              final: true
